@@ -1,1 +1,32 @@
-from fastapi import FastAPI\napp = FastAPI(title="booklend-personal-book-lending-tracker")\n\n@app.get("/")\nasync def root():\n    return {"status": "ok"}
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.config import settings
+from app.database import engine
+from app.models.book import Book
+from app.models.loan import Loan
+from app.routers import router as api_router
+
+Base.metadata.create_all(bind=engine)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    yield
+    # Shutdown
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    lifespan=lifespan,
+)
+
+app.include_router(api_router)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
