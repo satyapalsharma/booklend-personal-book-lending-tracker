@@ -2,6 +2,7 @@ from datetime import date, datetime
 from pydantic import BaseModel, Field
 
 from app.types.loan import LoanStatus
+from app.schemas.book import BookResponse
 
 
 class LoanBase(BaseModel):
@@ -34,3 +35,7 @@ class LoanResponse(LoanBase):
     updated_at: datetime | None = None
 
     model_config = {"from_attributes": True}
+
+
+class LoanWithBookResponse(LoanResponse):
+    book: BookResponse

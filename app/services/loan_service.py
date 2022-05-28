@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.book import Book
 from app.models.loan import Loan
@@ -44,7 +44,11 @@ class LoanService:
         return loan
 
     def list_active(self, skip: int = 0, limit: int = 100) -> tuple[list[Loan], int]:
-        query = self.db.query(Loan).filter(Loan.status == LoanStatus.ACTIVE)
+        query = (
+            self.db.query(Loan)
+            .options(joinedload(Loan.book))
+            .filter(Loan.status == LoanStatus.ACTIVE)
+        )
         total = query.count()
         loans = query.offset(skip).limit(limit).all()
         return loans, total
