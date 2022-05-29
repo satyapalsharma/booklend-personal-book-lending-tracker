@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from app.models.book import Book
 from app.models.loan import Loan
 from app.schemas.book import BookCreate, BookUpdate
+from app.types.loan import LoanStatus
 from app.lib.errors import NotFoundError, ConflictError, BadRequestError
 from app.lib.logger import logger
 
@@ -32,6 +33,16 @@ class BookService:
         book = self.db.query(Book).filter(Book.id == book_id).first()
         if not book:
             raise NotFoundError("Book", book_id)
+        return book
+
+    def get_detail(self, book_id: int) -> Book:
+        book = self.get(book_id)
+        active_loan = (
+            self.db.query(Loan)
+            .filter(Loan.book_id == book_id, Loan.status == LoanStatus.ACTIVE)
+            .first()
+        )
+        book.current_loan = active_loan
         return book
 
     def list(self, skip: int = 0, limit: int = 100) -> tuple[list[Book], int]:
