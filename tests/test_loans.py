@@ -60,16 +60,27 @@ def test_mark_loan_returned():
 
 def test_list_active_loans():
     book_id = _create_book()
-    client.post(
+    loan_resp = client.post(
         "/loans/",
         json={
             "book_id": book_id,
             "borrower_name": "Charlie",
+            "borrower_contact": "charlie@example.com",
             "loaned_at": str(date.today()),
             "due_at": str(date.today().replace(day=date.today().day + 7)),
         },
     )
+    assert loan_resp.status_code == 201
 
     response = client.get("/loans/active/")
     assert response.status_code == 200
-    assert len(response.json()) >= 1
+    loans = response.json()
+    assert len(loans) >= 1
+
+    active_loan = next(loan for loan in loans if loan["id"] == loan_resp.json()["id"])
+    assert active_loan["borrower_name"] == "Charlie"
+    assert active_loan["borrower_contact"] == "charlie@example.com"
+    assert active_loan["due_at"] == str(date.today().replace(day=date.today().day + 7))
+    assert active_loan["book"]["title"] == "Test Book"
+    assert active_loan["book"]["author"] == "Test Author"
+    assert active_loan["status"] == "active"

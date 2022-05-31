@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas.loan import LoanCreate, LoanUpdate, LoanResponse
+from app.schemas.loan import LoanCreate, LoanUpdate, LoanResponse, LoanWithBookResponse
 from app.services.loan_service import LoanService
 from app.lib.errors import NotFoundError, ConflictError, BadRequestError
 
@@ -35,7 +35,7 @@ def get_loan(
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
-@router.get("/active/", response_model=list[LoanResponse])
+@router.get("/active/", response_model=list[LoanWithBookResponse])
 def list_active_loans(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
