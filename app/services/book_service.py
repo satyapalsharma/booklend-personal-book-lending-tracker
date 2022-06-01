@@ -6,6 +6,7 @@ from app.models.loan import Loan
 from app.schemas.book import BookCreate, BookUpdate
 from app.lib.errors import NotFoundError, ConflictError, BadRequestError
 from app.lib.logger import logger
+from app.types.loan import LoanStatus
 
 
 class BookService:
@@ -38,6 +39,25 @@ class BookService:
         query = self.db.query(Book)
         total = query.count()
         books = query.offset(skip).limit(limit).all()
+
+        # Fetch active loans for the returned books
+        book_ids = [book.id for book in books]
+        active_loans_by_book_id: dict[int, Loan] = {}
+        if book_ids:
+            active_loans = (
+                self.db.query(Loan)
+                .filter(
+                    Loan.book_id.in_(book_ids),
+                    Loan.status == LoanStatus.ACTIVE,
+                )
+                .all()
+            )
+            active_loans_by_book_id = {loan.book_id: loan for loan in active_loans}
+
+        # Attach active loan to each book for serialization
+        for book in books:
+            book.current_loan = active_loans_by_book_id.get(book.id)
+
         return books, total
 
     def update(self, book_id: int, book_in: BookUpdate) -> Book:

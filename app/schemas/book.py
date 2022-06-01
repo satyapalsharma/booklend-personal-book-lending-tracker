@@ -1,7 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, Field
 
 from app.types.book import BookStatus
+from app.types.loan import LoanStatus
 
 
 class BookBase(BaseModel):
@@ -27,10 +28,28 @@ class BookUpdate(BaseModel):
     cover_image_url: str | None = Field(None, max_length=512)
 
 
+class LoanSummary(BaseModel):
+    id: int
+    borrower_name: str
+    loaned_at: date
+    due_at: date
+    status: LoanStatus
+
+    model_config = {"from_attributes": True}
+
+
 class BookResponse(BookBase):
     id: int
     status: BookStatus
     created_at: datetime
     updated_at: datetime | None = None
+    current_loan: LoanSummary | None = None
 
     model_config = {"from_attributes": True}
+
+
+class PaginatedBooksResponse(BaseModel):
+    items: list[BookResponse]
+    total: int
+    skip: int
+    limit: int
