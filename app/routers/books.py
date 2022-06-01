@@ -30,7 +30,7 @@ def get_book(
 ):
     try:
         service = BookService(db)
-        return service.get(book_id)
+        return service.get_detail(book_id)
     except NotFoundError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
@@ -62,6 +62,7 @@ def update_book(
 @router.delete("/{book_id}", status_code=204)
 def delete_book(
     book_id: int,
+    book_in: BookUpdate,
     db: Annotated[Session, Depends(get_db)],
 ):
     try:
