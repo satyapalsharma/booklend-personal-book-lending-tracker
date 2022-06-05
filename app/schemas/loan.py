@@ -6,20 +6,16 @@ from app.types.loan import LoanStatus
 
 class LoanBase(BaseModel):
     book_id: int = Field(..., gt=0)
-    borrower_name: str = Field(..., min_length=1, max_length=255)
-    borrower_contact: str | None = Field(None, max_length=255)
-    loaned_at: date
+    contact_id: int = Field(..., gt=0)
     due_at: date = Field(...)
     notes: str | None = Field(None, max_length=512)
 
 
 class LoanCreate(LoanBase):
-    pass
+    loaned_at: date = Field(default_factory=date.today)
 
 
 class LoanUpdate(BaseModel):
-    borrower_name: str | None = Field(None, min_length=1, max_length=255)
-    borrower_contact: str | None = Field(None, max_length=255)
     due_at: date | None = None
     returned_at: date | None = None
     status: LoanStatus | None = None
@@ -28,6 +24,7 @@ class LoanUpdate(BaseModel):
 
 class LoanResponse(LoanBase):
     id: int
+    loaned_at: date
     returned_at: date | None = None
     status: LoanStatus
     created_at: datetime

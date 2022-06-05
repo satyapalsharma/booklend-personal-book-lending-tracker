@@ -12,8 +12,7 @@ class Loan(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     book_id = Column(Integer, ForeignKey("books.id"), nullable=False)
-    borrower_name = Column(String(255), nullable=False)
-    borrower_contact = Column(String(255), nullable=True)
+    contact_id = Column(Integer, ForeignKey("contacts.id"), nullable=False)
     loaned_at = Column(Date, nullable=False, server_default=func.current_date())
     due_at = Column(Date, nullable=False)
     returned_at = Column(Date, nullable=True)
@@ -23,3 +22,4 @@ class Loan(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     book = relationship("Book", backref="loans")
+    contact = relationship("Contact", backref="loans")
