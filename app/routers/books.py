@@ -62,7 +62,6 @@ def update_book(
 @router.delete("/{book_id}", status_code=204)
 def delete_book(
     book_id: int,
-    book_in: BookUpdate,
     db: Annotated[Session, Depends(get_db)],
 ):
     try:
