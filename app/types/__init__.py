@@ -1,5 +1,5 @@
-from app.types.book import BookId, BookStatus, LoanId, LoanStatus
-from app.types.loan import LoanId as LoanIdType, LoanStatus as LoanStatusType
+from app.types.book import BookId, BookStatus
+from app.types.loan import LoanId, LoanStatus
 
 __all__ = [
     "BookId",
