@@ -6,6 +6,7 @@ from app.models.loan import Loan
 from app.schemas.book import BookCreate, BookUpdate
 from app.lib.errors import NotFoundError, ConflictError, BadRequestError
 from app.lib.logger import logger
+from app.types.book import BookStatus
 
 
 class BookService:
@@ -61,6 +62,26 @@ class BookService:
         self.db.commit()
         self.db.refresh(book)
         logger.info("Updated book id=%s", book.id)
+        return book
+
+    def mark_as_lost(self, book_id: int) -> Book:
+        book = self.get(book_id)
+
+        active_loans = (
+            self.db.query(Loan)
+            .filter(Loan.book_id == book_id, Loan.status == "active")
+            .count()
+        )
+        if active_loans > 0:
+            raise BadRequestError(
+                "Cannot mark book as lost while it has active loans. "
+                "Please mark all loans as returned first."
+            )
+
+        book.status = BookStatus.LOST
+        self.db.commit()
+        self.db.refresh(book)
+        logger.info("Marked book id=%s as lost", book.id)
         return book
 
     def delete(self, book_id: int) -> None:
