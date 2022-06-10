@@ -1,46 +1,29 @@
-from datetime import date
-
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.models.book import Book
-from app.types.book import BookStatus
 
 client = TestClient(app)
 
 
 def test_create_book():
     response = client.post(
-        "/books/",
-        json={
-            "title": "The Hobbit",
-            "author": "J.R.R. Tolkien",
-            "isbn": "978-0547928227",
-            "genre": "Fantasy",
-            "status": "available",
-        },
+        "/books/", json={"title": "Test Book", "author": "Test Author", "isbn": "1234567890"}
     )
-    assert response.status_code == 201
+    assert response.status_code == 200
     data = response.json()
-    assert data["title"] == "The Hobbit"
-    assert data["id"] == 1
+    assert data["title"] == "Test Book"
+    assert data["status"] == "available"
 
 
 def test_get_book():
-    create = client.post(
-        "/books/",
-        json={
-            "title": "1984",
-            "author": "George Orwell",
-            "isbn": "978-0451524935",
-            "genre": "Dystopian",
-        },
+    create_response = client.post(
+        "/books/", json={"title": "Get Book", "author": "Author", "isbn": "0987654321"}
     )
-    book_id = create.json()["id"]
+    book_id = create_response.json()["id"]
 
     response = client.get(f"/books/{book_id}")
     assert response.status_code == 200
-    assert response.json()["title"] == "1984"
+    assert response.json()["title"] == "Get Book"
 
 
 def test_list_books():
@@ -50,37 +33,21 @@ def test_list_books():
 
 
 def test_update_book():
-    create = client.post(
-        "/books/",
-        json={
-            "title": "Dune",
-            "author": "Frank Herbert",
-            "isbn": "978-0441172719",
-            "genre": "Sci-Fi",
-        },
+    create_response = client.post(
+        "/books/", json={"title": "Old Title", "author": "Author", "isbn": "1111111111"}
     )
-    book_id = create.json()["id"]
+    book_id = create_response.json()["id"]
 
-    response = client.patch(
-        f"/books/{book_id}",
-        json={"genre": "Science Fiction"},
-    )
+    response = client.patch(f"/books/{book_id}", json={"title": "New Title"})
     assert response.status_code == 200
-    assert response.json()["genre"] == "Science Fiction"
+    assert response.json()["title"] == "New Title"
 
 
 def test_delete_book():
-    create = client.post(
-        "/books/",
-        json={
-            "title": "Delete Me",
-            "author": "Test Author",
-        },
+    create_response = client.post(
+        "/books/", json={"title": "Delete Me", "author": "Author", "isbn": "2222222222"}
     )
-    book_id = create.json()["id"]
+    book_id = create_response.json()["id"]
 
     response = client.delete(f"/books/{book_id}")
-    assert response.status_code == 204
-
-    response = client.get(f"/books/{book_id}")
-    assert response.status_code == 404
+    assert response.status_code == 200

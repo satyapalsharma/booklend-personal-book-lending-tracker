@@ -1,30 +1,23 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
-from app.database import engine
-from app.models.book import Book
-from app.models.loan import Loan
-from app.routers import router as api_router
+from app.routers import books, loans
+from app.config import Settings
 
-Base.metadata.create_all(bind=engine)
+settings = Settings()
 
+app = FastAPI(title="Book Lend API", version="1.0.0")
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Startup
-    yield
-    # Shutdown
-
-
-app = FastAPI(
-    title=settings.APP_NAME,
-    version=settings.APP_VERSION,
-    lifespan=lifespan,
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-app.include_router(api_router)
+app.include_router(books.router)
+app.include_router(loans.router)
 
 
 @app.get("/health")

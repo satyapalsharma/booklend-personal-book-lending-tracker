@@ -1,13 +1,8 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    database_url: str = "sqlite:///./book_lend.db"
+    app_name: str = "Book Lend API"
 
-    DATABASE_URL: str = "sqlite:///./booklend.db"
-    APP_NAME: str = "BookLend API"
-    APP_VERSION: str = "0.1.0"
-    DEBUG: bool = False
-
-
-settings = Settings()
+    model_config = {"env_file": ".env"}

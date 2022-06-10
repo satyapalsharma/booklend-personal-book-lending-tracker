@@ -1,6 +1,4 @@
 class BookLendError(Exception):
-    """Base exception for BookLend application."""
-
     def __init__(self, message: str, status_code: int = 400):
         self.message = message
         self.status_code = status_code
@@ -9,10 +7,7 @@ class BookLendError(Exception):
 
 class NotFoundError(BookLendError):
     def __init__(self, resource: str, identifier: str | int):
-        super().__init__(
-            f"{resource} with id '{identifier}' not found",
-            status_code=404,
-        )
+        super().__init__(f"{resource} with id {identifier} not found", status_code=404)
 
 
 class ConflictError(BookLendError):
