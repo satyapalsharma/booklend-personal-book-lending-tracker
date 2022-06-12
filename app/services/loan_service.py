@@ -2,6 +2,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from app.models.book import Book
+from app.models.contact import Contact
 from app.models.loan import Loan
 from app.schemas.loan import LoanCreate, LoanUpdate
 from app.types.loan import LoanStatus, days_between
@@ -18,6 +19,12 @@ class LoanService:
         if not book:
             raise NotFoundError("Book", loan_in.book_id)
 
+        contact = (
+            self.db.query(Contact).filter(Contact.id == loan_in.contact_id).first()
+        )
+        if not contact:
+            raise NotFoundError("Contact", loan_in.contact_id)
+
         if book.status != "available":
             raise ConflictError("Book is not available for loan")
 
@@ -30,10 +37,10 @@ class LoanService:
         self.db.commit()
         self.db.refresh(loan)
         logger.info(
-            "Created loan id=%s book_id=%s borrower=%s",
+            "Created loan id=%s book_id=%s contact_id=%s",
             loan.id,
             loan.book_id,
-            loan.borrower_name,
+            loan.contact_id,
         )
         return loan
 
