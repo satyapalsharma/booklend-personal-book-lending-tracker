@@ -59,6 +59,18 @@ def update_book(
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
+@router.post("/{book_id}/mark-lost", response_model=BookResponse)
+def mark_book_as_lost(
+    book_id: int,
+    db: Annotated[Session, Depends(get_db)],
+):
+    try:
+        service = BookService(db)
+        return service.mark_as_lost(book_id)
+    except (NotFoundError, BadRequestError) as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
+
+
 @router.delete("/{book_id}", status_code=204)
 def delete_book(
     book_id: int,
