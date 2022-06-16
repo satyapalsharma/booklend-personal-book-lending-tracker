@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.schemas.book import BookCreate, BookUpdate, BookResponse
+from app.schemas.book import BookCreate, BookUpdate, BookResponse, PaginatedBooksResponse
 from app.services.book_service import BookService
 from app.lib.errors import NotFoundError, ConflictError, BadRequestError
 
@@ -35,15 +35,15 @@ def get_book(
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
 
-@router.get("/", response_model=list[BookResponse])
+@router.get("/", response_model=PaginatedBooksResponse)
 def list_books(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Annotated[Session, Depends(get_db)] = None,
 ):
     service = BookService(db)
-    books, _ = service.list(skip=skip, limit=limit)
-    return books
+    books, total = service.list(skip=skip, limit=limit)
+    return PaginatedBooksResponse(items=books, total=total, skip=skip, limit=limit)
 
 
 @router.patch("/{book_id}", response_model=BookResponse)
