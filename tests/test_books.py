@@ -44,9 +44,65 @@ def test_get_book():
 
 
 def test_list_books():
+    # Create a couple of books first
+    client.post(
+        "/books/",
+        json={
+            "title": "The Hobbit",
+            "author": "J.R.R. Tolkien",
+            "status": "available",
+        },
+    )
+    client.post(
+        "/books/",
+        json={
+            "title": "1984",
+            "author": "George Orwell",
+            "status": "on_loan",
+        },
+    )
+
     response = client.get("/books/")
     assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    data = response.json()
+    assert "items" in data
+    assert "total" in data
+    assert "skip" in data
+    assert "limit" in data
+    assert isinstance(data["items"], list)
+    assert data["total"] == 2
+    assert data["skip"] == 0
+    assert data["limit"] == 100
+
+    # Verify each item has expected fields
+    for item in data["items"]:
+        assert "id" in item
+        assert "title" in item
+        assert "author" in item
+        assert "status" in item
+        assert "current_loan" in item
+
+
+def test_list_books_pagination():
+    # Create 3 books
+    for i in range(3):
+        client.post(
+            "/books/",
+            json={
+                "title": f"Book {i}",
+                "author": f"Author {i}",
+                "status": "available",
+            },
+        )
+
+    # Request page 2 with limit 1
+    response = client.get("/books/?skip=1&limit=1")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 3
+    assert data["skip"] == 1
+    assert data["limit"] == 1
+    assert len(data["items"]) == 1
 
 
 def test_update_book():
