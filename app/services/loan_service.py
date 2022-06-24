@@ -1,7 +1,6 @@
 from datetime import date
 from sqlalchemy.orm import Session
 
-from app.models.book import Book
 from app.models.loan import Loan
 from app.schemas.loan import LoanCreate, LoanUpdate
 from app.types.loan import LoanStatus, days_between
