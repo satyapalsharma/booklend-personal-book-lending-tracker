@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.models.book import Book
+from app.models.contact import Contact
 from app.types.book import BookStatus
 
 client = TestClient(app)
@@ -22,32 +23,43 @@ def _create_book(title: str = "Test Book", author: str = "Test Author") -> int:
     return response.json()["id"]
 
 
+def _create_contact(name: str = "Test Contact", email: str = "test@example.com") -> int:
+    response = client.post(
+        "/contacts/",
+        json={
+            "name": name,
+            "email": email,
+        },
+    )
+    assert response.status_code == 201
+    return response.json()["id"]
+
+
 def test_create_loan():
     book_id = _create_book()
+    contact_id = _create_contact()
     response = client.post(
         "/loans/",
         json={
             "book_id": book_id,
-            "borrower_name": "Alice",
-            "borrower_contact": "alice@example.com",
-            "loaned_at": str(date.today()),
+            "contact_id": contact_id,
             "due_at": str(date.today().replace(day=date.today().day + 7)),
         },
     )
     assert response.status_code == 201
     data = response.json()
-    assert data["borrower_name"] == "Alice"
+    assert data["contact_id"] == contact_id
     assert data["status"] == "active"
 
 
 def test_mark_loan_returned():
     book_id = _create_book()
+    contact_id = _create_contact()
     loan_resp = client.post(
         "/loans/",
         json={
             "book_id": book_id,
-            "borrower_name": "Bob",
-            "loaned_at": str(date.today()),
+            "contact_id": contact_id,
             "due_at": str(date.today().replace(day=date.today().day + 7)),
         },
     )
@@ -60,12 +72,12 @@ def test_mark_loan_returned():
 
 def test_list_active_loans():
     book_id = _create_book()
+    contact_id = _create_contact()
     client.post(
         "/loans/",
         json={
             "book_id": book_id,
-            "borrower_name": "Charlie",
-            "loaned_at": str(date.today()),
+            "contact_id": contact_id,
             "due_at": str(date.today().replace(day=date.today().day + 7)),
         },
     )
