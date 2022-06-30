@@ -1,5 +1,5 @@
-from enum import StrEnum
 from datetime import date
+from enum import StrEnum
 
 
 class LoanStatus(StrEnum):
@@ -8,9 +8,5 @@ class LoanStatus(StrEnum):
     OVERDUE = "overdue"
 
 
-LoanId = int
-
-
 def days_between(start: date, end: date) -> int:
-    """Calculate days between two dates, inclusive of start, exclusive of end."""
     return (end - start).days
