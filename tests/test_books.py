@@ -41,6 +41,40 @@ def test_get_book():
     response = client.get(f"/books/{book_id}")
     assert response.status_code == 200
     assert response.json()["title"] == "1984"
+    assert response.json()["current_loan"] is None
+
+
+def test_get_book_with_active_loan():
+    create = client.post(
+        "/books/",
+        json={
+            "title": "The Great Gatsby",
+            "author": "F. Scott Fitzgerald",
+            "isbn": "978-0743273565",
+            "genre": "Classic",
+        },
+    )
+    book_id = create.json()["id"]
+
+    loan_resp = client.post(
+        "/loans/",
+        json={
+            "book_id": book_id,
+            "borrower_name": "Alice",
+            "borrower_contact": "alice@example.com",
+            "loaned_at": str(date.today()),
+            "due_at": str(date.today().replace(day=date.today().day + 7)),
+        },
+    )
+    assert loan_resp.status_code == 201
+
+    response = client.get(f"/books/{book_id}")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["title"] == "The Great Gatsby"
+    assert data["current_loan"] is not None
+    assert data["current_loan"]["borrower_name"] == "Alice"
+    assert data["current_loan"]["status"] == "active"
 
 
 def test_list_books():

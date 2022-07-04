@@ -28,12 +28,14 @@ class BookUpdate(BaseModel):
     cover_image_url: str | None = Field(None, max_length=512)
 
 
-class LoanSummary(BaseModel):
+class BookLoanSummary(BaseModel):
     id: int
     borrower_name: str
+    borrower_contact: str | None = None
     loaned_at: date
     due_at: date
     status: LoanStatus
+    returned_at: date | None = None
 
     model_config = {"from_attributes": True}
 
@@ -41,15 +43,8 @@ class LoanSummary(BaseModel):
 class BookResponse(BookBase):
     id: int
     status: BookStatus
+    current_loan: BookLoanSummary | None = None
     created_at: datetime
     updated_at: datetime | None = None
-    current_loan: LoanSummary | None = None
 
     model_config = {"from_attributes": True}
-
-
-class PaginatedBooksResponse(BaseModel):
-    items: list[BookResponse]
-    total: int
-    skip: int
-    limit: int

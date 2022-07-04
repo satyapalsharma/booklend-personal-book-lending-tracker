@@ -30,7 +30,7 @@ def get_book(
 ):
     try:
         service = BookService(db)
-        return service.get(book_id)
+        return service.get_detail(book_id)
     except NotFoundError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
