@@ -237,3 +237,57 @@ def test_delete_book():
 
     response = client.get(f"/books/{book_id}")
     assert response.status_code == 404
+
+
+def test_delete_book_with_active_loan_fails():
+    book_id = _create_book()
+    client.post(
+        "/loans/",
+        json={
+            "book_id": book_id,
+            "borrower_name": "Active Borrower",
+            "borrower_contact": "active@example.com",
+            "loaned_at": str(date.today()),
+            "due_at": str(date.today().replace(day=date.today().day + 7)),
+        },
+    )
+
+    response = client.delete(f"/books/{book_id}")
+    assert response.status_code == 400
+    assert "active loans" in response.json()["detail"]
+
+
+def test_delete_book_with_returned_loan_succeeds():
+    book_id = _create_book()
+    loan_resp = client.post(
+        "/loans/",
+        json={
+            "book_id": book_id,
+            "borrower_name": "Returned Borrower",
+            "borrower_contact": "returned@example.com",
+            "loaned_at": str(date.today()),
+            "due_at": str(date.today().replace(day=date.today().day + 7)),
+        },
+    )
+    loan_id = loan_resp.json()["id"]
+
+    client.post(f"/loans/{loan_id}/return")
+
+    response = client.delete(f"/books/{book_id}")
+    assert response.status_code == 204
+
+    response = client.get(f"/books/{book_id}")
+    assert response.status_code == 404
+
+
+def _create_book(title: str = "Test Book", author: str = "Test Author") -> int:
+    response = client.post(
+        "/books/",
+        json={
+            "title": title,
+            "author": author,
+            "status": "available",
+        },
+    )
+    assert response.status_code == 201
+    return response.json()["id"]
