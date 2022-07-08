@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import declarative_base
 
-from app.database import Base
+Base = declarative_base()
 
 
 class Book(Base):
@@ -10,8 +10,8 @@ class Book(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False)
     author = Column(String, nullable=False)
-    isbn = Column(String, unique=True, nullable=False, index=True)
-    genre = Column(String, nullable=False)
-    cover_image_url = Column(String, nullable=True)
+    isbn = Column(String, unique=True, nullable=False)
+    status = Column(String, nullable=False, default="available")
 
-    loans = relationship("Loan", back_populates="book")
+    def __repr__(self):
+        return f"<Book(id={self.id}, title={self.title}, status={self.status})>"

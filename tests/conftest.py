@@ -1,22 +1,18 @@
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
-from fastapi.testclient import TestClient
 
-from app.config import Settings
 from app.database import Base, get_db
 from app.main import app
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture(scope="session")
 def engine():
-    engine = create_engine(
-        Settings().database_url,
-        connect_args={"check_same_thread": False},
-    )
+    engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(bind=engine)
     yield engine
-    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
 
 @pytest.fixture(scope="session")
@@ -28,12 +24,15 @@ def tables(engine):
 
 @pytest.fixture
 def db_session(engine, tables):
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    session = TestingSessionLocal()
-    try:
-        yield session
-    finally:
-        session.close()
+    connection = engine.connect()
+    transaction = connection.begin()
+    session = sessionmaker(bind=connection, autocommit=False, autoflush=False)()
+
+    yield session
+
+    session.close()
+    transaction.rollback()
+    connection.close()
 
 
 @pytest.fixture
@@ -42,6 +41,6 @@ def client(db_session):
         yield db_session
 
     app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as test_client:
-        yield test_client
+    with TestClient(app) as c:
+        yield c
     app.dependency_overrides.clear()
