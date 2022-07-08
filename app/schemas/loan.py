@@ -1,31 +1,33 @@
-from datetime import date
-from pydantic import BaseModel
+from datetime import date, datetime
+from pydantic import BaseModel, Field
+
+from app.types.loan import LoanStatus
 
 
 class LoanBase(BaseModel):
-    book_id: int
-    borrower_name: str
-    due_date: date
-    borrowed_at: date | None = None
+    book_id: int = Field(..., gt=0)
+    contact_id: int = Field(..., gt=0)
+    due_at: date = Field(...)
+    notes: str | None = Field(None, max_length=512)
 
 
 class LoanCreate(LoanBase):
-    pass
+    loaned_at: date = Field(default_factory=date.today)
 
 
 class LoanUpdate(BaseModel):
-    book_id: int | None = None
-    borrower_name: str | None = None
-    due_date: date | None = None
-    borrowed_at: date | None = None
-    status: str | None = None
+    due_at: date | None = None
     returned_at: date | None = None
+    status: LoanStatus | None = None
+    notes: str | None = Field(None, max_length=512)
 
 
 class LoanResponse(LoanBase):
     id: int
-    status: str
+    loaned_at: date
     returned_at: date | None = None
+    status: LoanStatus
+    created_at: datetime
+    updated_at: datetime | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = {"from_attributes": True}

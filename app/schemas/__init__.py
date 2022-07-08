@@ -1,13 +1,15 @@
-from app.schemas.book import BookBase, BookCreate, BookResponse, BookUpdate
-from app.schemas.loan import LoanBase, LoanCreate, LoanResponse, LoanUpdate
+from app.schemas.book import BookCreate, BookUpdate, BookResponse
+from app.schemas.contact import ContactCreate, ContactUpdate, ContactResponse
+from app.schemas.loan import LoanCreate, LoanUpdate, LoanResponse
 
 __all__ = [
-    "BookBase",
     "BookCreate",
-    "BookResponse",
     "BookUpdate",
-    "LoanBase",
+    "BookResponse",
+    "ContactCreate",
+    "ContactUpdate",
+    "ContactResponse",
     "LoanCreate",
-    "LoanResponse",
     "LoanUpdate",
+    "LoanResponse",
 ]
