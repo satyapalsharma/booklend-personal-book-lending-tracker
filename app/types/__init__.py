@@ -1,4 +1,9 @@
-from app.types.book import BookStatus
-from app.types.loan import LoanStatus, days_between
+from app.types.book import BookId, BookStatus
+from app.types.loan import LoanId, LoanStatus
 
-__all__ = ["BookStatus", "LoanStatus", "days_between"]
+__all__ = [
+    "BookId",
+    "BookStatus",
+    "LoanId",
+    "LoanStatus",
+]
