@@ -1,0 +1,13 @@
+# Default owners for everything
+* @project-author
+
+# Source code ownership
+/app/ @project-author
+/app/routers/ @project-author
+/app/services/ @project-author
+/app/models/ @project-author
+/app/schemas/ @project-author
+/app/lib/ @project-author
+/app/types/ @project-author
+/app/config.py @project-author
+/app/main.py @project-author
