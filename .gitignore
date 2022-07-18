@@ -47,3 +47,21 @@ vendor/
 .gitforge_*.msg
 .gitforge_*.tmp
 .git-askpass
+
+# Additional Python artifacts
+*.cover
+*.coverage
+.pdm.toml
+__pypackages__/
+Pipfile.lock
+poetry.lock
+
+# OS files
+Thumbs.db
+Thumbs.db:encryptable
+desktop.ini
+
+# Editor swap files
+*.swp
+*.swo
+*~
