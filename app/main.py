@@ -1,8 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.routers import books, loans
 from app.config import Settings
+from app.lib.errors import BookLendError
+from app.lib.logger import logger
 
 settings = Settings()
 
@@ -18,6 +21,24 @@ app.add_middleware(
 
 app.include_router(books.router)
 app.include_router(loans.router)
+
+
+@app.exception_handler(BookLendError)
+async def book_lend_error_handler(request: Request, exc: BookLendError):
+    logger.error("Application error: %s", exc.message)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.message},
+    )
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled exception occurred: %s", str(exc))
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"},
+    )
 
 
 @app.get("/health")
