@@ -1,0 +1,28 @@
+# Configuration for probot-stale
+# https://github.com/probot/stale
+
+# Number of days of inactivity before an issue is marked as stale
+daysUntilStale: 60
+
+# Number of days to wait before closing a stale issue
+daysUntilClose: 7
+
+# Issues with these labels will never be marked as stale
+exemptLabels:
+  - pinned
+  - security
+
+# Label to apply to stale issues
+staleLabel: stale
+
+# Comment to post when marking as stale
+markComment: >
+  This issue has been automatically marked as stale because it has not had
+  recent activity. It will be closed in 7 days if no further activity occurs.
+
+# Comment to post when closing a stale issue
+closeComment: >
+  This issue was closed because it has been stale for 7 days with no activity.
+
+# Only consider issues (set to "issues" or "pull-requests" or omit for both)
+only: issues
