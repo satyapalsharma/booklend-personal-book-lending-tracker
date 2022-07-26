@@ -1,0 +1,24 @@
+coverage:
+  status:
+    project:
+      default:
+        target: 1%
+    patch:
+      default:
+        target: 5%
+
+ignore:
+  - "tests/*"
+  - "*/tests/*"
+  - "**/test_*.py"
+  - "**/conftest.py"
+  - "**/__init__.py"
+  - ".github/*"
+  - "Makefile"
+  - "*.yml"
+  - "*.yaml"
+  - "*.toml"
+  - "*.cfg"
+  - "*.ini"
+  - "*.lock"
+  - "*.md"
