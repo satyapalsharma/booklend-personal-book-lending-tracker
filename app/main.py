@@ -20,6 +20,7 @@ app.add_middleware(
 )
 
 app.include_router(books.router)
+app.include_router(contacts.router)
 app.include_router(loans.router)
 
 
