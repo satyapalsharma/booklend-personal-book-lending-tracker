@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.routers import books, loans
+from app.routers import books, contacts, loans
 from app.config import Settings
 from app.lib.errors import BookLendError
 from app.lib.logger import logger
