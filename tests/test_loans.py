@@ -1,15 +1,11 @@
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.models.book import Book
-from app.types.book import BookStatus
-
-client = TestClient(app)
 
 
-def _create_book(title: str = "Test Book", author: str = "Test Author") -> int:
+def _create_book(client, title: str = "Test Book", author: str = "Test Author") -> int:
     response = client.post(
         "/books/",
         json={
@@ -22,8 +18,8 @@ def _create_book(title: str = "Test Book", author: str = "Test Author") -> int:
     return response.json()["id"]
 
 
-def test_create_loan():
-    book_id = _create_book()
+def test_create_loan(client):
+    book_id = _create_book(client)
     response = client.post(
         "/loans/",
         json={
@@ -31,7 +27,7 @@ def test_create_loan():
             "borrower_name": "Alice",
             "borrower_contact": "alice@example.com",
             "loaned_at": str(date.today()),
-            "due_at": str(date.today().replace(day=date.today().day + 7)),
+            "due_at": str(date.today() + timedelta(days=7)),
         },
     )
     assert response.status_code == 201
@@ -40,15 +36,15 @@ def test_create_loan():
     assert data["status"] == "active"
 
 
-def test_mark_loan_returned():
-    book_id = _create_book()
+def test_mark_loan_returned(client):
+    book_id = _create_book(client)
     loan_resp = client.post(
         "/loans/",
         json={
             "book_id": book_id,
             "borrower_name": "Bob",
             "loaned_at": str(date.today()),
-            "due_at": str(date.today().replace(day=date.today().day + 7)),
+            "due_at": str(date.today() + timedelta(days=7)),
         },
     )
     loan_id = loan_resp.json()["id"]
@@ -58,8 +54,8 @@ def test_mark_loan_returned():
     assert response.json()["status"] == "returned"
 
 
-def test_list_active_loans():
-    book_id = _create_book()
+def test_list_active_loans(client):
+    book_id = _create_book(client)
     loan_resp = client.post(
         "/loans/",
         json={
@@ -67,7 +63,7 @@ def test_list_active_loans():
             "borrower_name": "Charlie",
             "borrower_contact": "charlie@example.com",
             "loaned_at": str(date.today()),
-            "due_at": str(date.today().replace(day=date.today().day + 7)),
+            "due_at": str(date.today() + timedelta(days=7)),
         },
     )
     assert loan_resp.status_code == 201
@@ -80,7 +76,7 @@ def test_list_active_loans():
     active_loan = next(loan for loan in loans if loan["id"] == loan_resp.json()["id"])
     assert active_loan["borrower_name"] == "Charlie"
     assert active_loan["borrower_contact"] == "charlie@example.com"
-    assert active_loan["due_at"] == str(date.today().replace(day=date.today().day + 7))
+    assert active_loan["due_at"] == str(date.today() + timedelta(days=7))
     assert active_loan["book"]["title"] == "Test Book"
     assert active_loan["book"]["author"] == "Test Author"
     assert active_loan["status"] == "active"

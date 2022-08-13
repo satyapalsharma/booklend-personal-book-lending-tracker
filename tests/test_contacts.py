@@ -2,10 +2,8 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-client = TestClient(app)
 
-
-def test_create_contact():
+def test_create_contact(client):
     response = client.post(
         "/contacts/",
         json={
@@ -21,10 +19,13 @@ def test_create_contact():
     assert data["phone"] == "123-456-7890"
 
 
-def test_get_contact():
+def test_get_contact(client):
     create_resp = client.post(
         "/contacts/",
-        json={"name": "Bob", "email": "bob@example.com"},
+        json={
+            "name": "Bob",
+            "email": "bob@example.com",
+        },
     )
     contact_id = create_resp.json()["id"]
 
@@ -33,7 +34,7 @@ def test_get_contact():
     assert response.json()["name"] == "Bob"
 
 
-def test_list_contacts():
+def test_list_contacts(client):
     client.post("/contacts/", json={"name": "Charlie", "email": "charlie@example.com"})
 
     response = client.get("/contacts/")
@@ -41,10 +42,13 @@ def test_list_contacts():
     assert len(response.json()) >= 1
 
 
-def test_update_contact():
+def test_update_contact(client):
     create_resp = client.post(
         "/contacts/",
-        json={"name": "Diana", "email": "diana@example.com"},
+        json={
+            "name": "Diana",
+            "email": "diana@example.com",
+        },
     )
     contact_id = create_resp.json()["id"]
 
@@ -56,10 +60,13 @@ def test_update_contact():
     assert response.json()["phone"] == "987-654-3210"
 
 
-def test_delete_contact():
+def test_delete_contact(client):
     create_resp = client.post(
         "/contacts/",
-        json={"name": "Eve", "email": "eve@example.com"},
+        json={
+            "name": "Eve",
+            "email": "eve@example.com",
+        },
     )
     contact_id = create_resp.json()["id"]
 

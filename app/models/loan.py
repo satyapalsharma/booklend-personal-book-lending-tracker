@@ -1,8 +1,8 @@
 from datetime import date
 from sqlalchemy import Column, Integer, Date, ForeignKey, String
-from sqlalchemy.orm import relationship, declarative_base
+from sqlalchemy.orm import relationship
 
-Base = declarative_base()
+from app.models import Base
 
 
 class Loan(Base):
@@ -11,8 +11,8 @@ class Loan(Base):
     id = Column(Integer, primary_key=True, index=True)
     book_id = Column(Integer, ForeignKey("books.id"), nullable=False)
     borrower_name = Column(String, nullable=False)
-    borrowed_at = Column(Date, nullable=False)
-    due_date = Column(Date, nullable=False)
+    loaned_at = Column(Date, nullable=False)
+    due_at = Column(Date, nullable=False)
     returned_at = Column(Date, nullable=True)
     status = Column(String, nullable=False, default="active")
 
