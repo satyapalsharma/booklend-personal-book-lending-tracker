@@ -2,6 +2,9 @@ from datetime import date
 from enum import StrEnum
 
 
+LoanId = int
+
+
 class LoanStatus(StrEnum):
     ACTIVE = "active"
     RETURNED = "returned"
