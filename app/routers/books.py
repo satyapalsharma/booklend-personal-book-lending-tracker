@@ -8,7 +8,7 @@ from app.services.book_service import BookService
 router = APIRouter(prefix="/books", tags=["books"])
 
 
-@router.post("/", response_model=BookResponse)
+@router.post("/", response_model=BookResponse, status_code=201)
 def create_book(book_in: BookCreate, db: Session = Depends(get_db)):
     service = BookService(db)
     return service.create(book_in)
