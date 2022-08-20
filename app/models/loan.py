@@ -1,5 +1,6 @@
 from datetime import date
-from sqlalchemy import Column, Integer, Date, ForeignKey, String
+from sqlalchemy import Column, Integer, Date, ForeignKey, String, DateTime
+from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 
 from app.models import Base
@@ -15,6 +16,8 @@ class Loan(Base):
     due_at = Column(Date, nullable=False)
     returned_at = Column(Date, nullable=True)
     status = Column(String, nullable=False, default="active")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     book = relationship("Book", backref="loans")
 
