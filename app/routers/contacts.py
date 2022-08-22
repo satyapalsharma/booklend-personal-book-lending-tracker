@@ -39,7 +39,7 @@ def get_contact(
 def list_contacts(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
-    db: Annotated[Session, Depends(get_db)] = None,
+    db: Session = Depends(get_db),
 ):
     service = ContactService(db)
     contacts, _ = service.list(skip=skip, limit=limit)

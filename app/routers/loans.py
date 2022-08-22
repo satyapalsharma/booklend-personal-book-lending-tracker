@@ -8,7 +8,7 @@ from app.schemas.loan import LoanCreate, LoanUpdate, LoanResponse, LoanWithBookR
 from app.services.loan_service import LoanService
 from app.lib.errors import NotFoundError, ConflictError, BadRequestError
 
-router = APIRouter()
+router = APIRouter(prefix="/loans", tags=["loans"])
 
 
 @router.post("/", response_model=LoanResponse, status_code=201)
