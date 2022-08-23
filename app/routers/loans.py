@@ -39,7 +39,7 @@ def get_loan(
 def list_active_loans(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
-    db: Annotated[Session, Depends(get_db)] = None,
+    db: Session = Depends(get_db),
 ):
     service = LoanService(db)
     loans, _ = service.list_active(skip=skip, limit=limit)
