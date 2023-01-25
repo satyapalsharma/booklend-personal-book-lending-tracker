@@ -7,7 +7,7 @@ def test_create_book(client):
     response = client.post(
         "/books/", json={"title": "Test Book", "author": "Test Author", "isbn": "1234567890"}
     )
-    assert response.status_code == 200
+    assert response.status_code == 201
     data = response.json()
     assert data["title"] == "Test Book"
     assert data["status"] == "available"

@@ -11,7 +11,6 @@ def _create_book(client, title: str = "Test Book", author: str = "Test Author") 
         json={
             "title": title,
             "author": author,
-            "status": "available",
         },
     )
     assert response.status_code == 201
